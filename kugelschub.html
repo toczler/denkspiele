@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kugelschub</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .brett{ width: min(100%, 600px); margin: 0 auto; display:block; user-select:none; touch-action: manipulation; }
+    .brett .platte{ fill: #7c5a3a; stroke: #4a3220; stroke-width: 4; }
+    .brett .loch{ fill: #5d4129; }
+    .brett .kugel{ cursor: pointer; transition: transform .2s; }
+    .brett .kugel.W{ fill: url(#gradW); stroke: #9ca3af; stroke-width: 1; }
+    .brett .kugel.B{ fill: url(#gradB); stroke: #000; stroke-width: 1; }
+    .brett .kugel.wahl{ stroke: #3b82f6; stroke-width: 4; }
+    .brett .letzt{ fill: none; stroke: #c084fc; stroke-width: 2.5; stroke-dasharray: 4 3; pointer-events:none; }
+    .brett .pfeil{ cursor: pointer; }
+    .brett .pfeil circle{ fill: rgba(34,197,94,.9); stroke: #fff; stroke-width: 2; }
+    .brett .pfeil.schub circle{ fill: rgba(245,158,11,.95); }
+    .brett .pfeil text{ fill: #fff; font-size: 16px; font-weight: 900; text-anchor: middle; dominant-baseline: central; pointer-events:none; }
+    .rinne{ display:flex; gap:4px; min-height: 18px; }
+    .rinne span{ width:16px; height:16px; border-radius:50%; }
+    .rinne .W{ background:#f3f4f6; border:1px solid #9ca3af; }
+    .rinne .B{ background:#111827; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Kugelschub</div>
+      <div class="sub">Schiebe 6 gegnerische Kugeln vom Brett</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <section class="karte">
+      <div class="spiel">
+        <svg class="brett" id="brett" viewBox="-300 -270 600 540" aria-label="Kugelschub-Brett"></svg>
+
+        <div class="seite">
+          <div class="status" id="status">–</div>
+          <div class="hinweis" id="hinweis"></div>
+          <div>
+            <div class="muted">Von Schwarz hinausgeschoben (<b id="rausW">0</b>/6):</div>
+            <div class="rinne" id="rinneW"></div>
+            <div class="muted" style="margin-top:6px">Von Weiß hinausgeschoben (<b id="rausB">0</b>/6):</div>
+            <div class="rinne" id="rinneB"></div>
+          </div>
+          <div class="zeile">
+            <label for="gegner">Computer spielt</label>
+            <select id="gegner">
+              <option value="W" selected>Weiß</option>
+              <option value="B">Schwarz</option>
+              <option value="">niemand (2 Spieler)</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <label for="staerke">Stärke</label>
+            <select id="staerke">
+              <option value="1">Leicht</option>
+              <option value="2" selected>Mittel</option>
+              <option value="4">Schwer</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <button class="btn prim" id="neu">Neues Spiel</button>
+            <button class="btn" id="zurueck">↶ Zurück</button>
+          </div>
+          <h3>Züge</h3>
+          <div class="liste" id="zuege"></div>
+          <details class="regeln" open>
+            <summary>Bedienung &amp; Regeln</summary>
+            <ul>
+              <li>Klicke 1–3 eigene Kugeln, die in einer Reihe nebeneinander liegen. Dann einen <b>Pfeil</b> klicken.</li>
+              <li><b>Grün</b> = Zug, <b>Orange</b> = Schieben (Sumito) des Gegners.</li>
+              <li>Schieben geht nur in Längsrichtung und nur mit Überzahl: 2 gegen 1, 3 gegen 1, 3 gegen 2.</li>
+              <li>Seitwärts (Breitseite) dürfen 2–3 Kugeln nur auf freie Felder.</li>
+              <li>Schwarz beginnt. Wer zuerst 6 gegnerische Kugeln hinausschiebt, gewinnt.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/kugelschub.js"></script>
+</body>
+</html>

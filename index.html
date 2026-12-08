@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Denkspiele</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .kachel .stand{ font-size: 12px; color: var(--accent); min-height: 15px; }
+    .gruppe{ margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Denkspiele</div>
+      <div class="sub">Alles läuft direkt im Browser – Spielstände bleiben auf diesem Gerät</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="gruppe">Kartenspiel</div>
+    <div class="kacheln">
+      <a class="kachel" href="skat.html">
+        <span class="icon">🂡</span><span class="name">Skat</span>
+        <span class="tag">Reizen, Drücken, Ansagen gegen zwei Computer. Mit Trainer.</span>
+        <span class="stand" data-stand="skat"></span>
+      </a>
+    </div>
+
+    <div class="gruppe">Brettspiele</div>
+    <div class="kacheln">
+      <a class="kachel" href="schach.html">
+        <span class="icon">♞</span><span class="name">Schach</span>
+        <span class="tag">Fünf Stärkestufen, Tipps, PGN – und Blindschach.</span>
+        <span class="stand" data-stand="schach"></span>
+      </a>
+      <a class="kachel" href="dame.html">
+        <span class="icon">⛀</span><span class="name">Dame</span>
+        <span class="tag">International 10×10, Mehrheitsregel, fliegende Damen.</span>
+      </a>
+      <a class="kachel" href="muehle.html">
+        <span class="icon">◎</span><span class="name">Mühle</span>
+        <span class="tag">Neun Männer – setzen, ziehen, springen.</span>
+      </a>
+      <a class="kachel" href="kugelschub.html">
+        <span class="icon">⬢</span><span class="name">Kugelschub</span>
+        <span class="tag">Schiebe sechs gegnerische Kugeln vom Brett.</span>
+      </a>
+    </div>
+
+    <div class="gruppe">Gedächtnis</div>
+    <div class="kacheln">
+      <a class="kachel" href="tonfolge.html">
+        <span class="icon">🔴</span><span class="name">Tonfolge</span>
+        <span class="tag">Folge merken – klassisch, rückwärts oder neu gemischt.</span>
+        <span class="stand" data-stand="tonfolge"></span>
+      </a>
+    </div>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script>
+    // small progress notes on the tiles
+    const stand = {
+      tonfolge: () => { const l = Speicher.lade("tonfolge.beste.normal", []); return l.length ? `Rekord: ${l[0].punkte} Runden` : ""; },
+      skat: () => {
+        const l = Speicher.lade("skat.liste", []);
+        if (!l.length) return "";
+        const summe = l.filter((e) => e.allein === 0).reduce((a, e) => a + e.wert, 0);
+        return `${l.length} Spiele · deine Punkte: ${summe}`;
+      },
+      schach: () => { const p = Speicher.lade("schach.partie"); return p && p.pgn ? "Partie läuft – fortsetzen" : ""; }
+    };
+    document.querySelectorAll("[data-stand]").forEach((el) => { try{ el.textContent = stand[el.dataset.stand](); }catch(_){} });
+  </script>
+</body>
+</html>

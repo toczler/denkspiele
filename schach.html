@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schach</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .brett-rahmen{ display:flex; gap: 8px; width: min(100%, 620px); margin: 0 auto; }
+    .evalbalken{ width: 14px; border-radius: 7px; background: #1f2937; position: relative; overflow:hidden; flex: none; }
+    .evalbalken .weiss{ position:absolute; left:0; right:0; bottom:0; background:#f3f4f6; transition: height .4s; }
+    .evalbalken[hidden]{ display:none; }
+    .brett{
+      flex: 1; aspect-ratio: 1; display:grid; grid-template-columns: repeat(8, 1fr);
+      border-radius: 6px; overflow:hidden; user-select:none; touch-action: manipulation;
+      box-shadow: 0 0 0 4px #4b3621;
+    }
+    .f{ position: relative; aspect-ratio: 1; display:flex; align-items:center; justify-content:center; cursor: pointer; }
+    .f.h{ background: #eedbb5; }
+    .f.d{ background: #b58863; }
+    .f.letzt.h{ background: #f2e27a; }
+    .f.letzt.d{ background: #d1b54a; }
+    .f.wahl{ box-shadow: inset 0 0 0 4px rgba(37,99,235,.8); }
+    .f.tipp{ box-shadow: inset 0 0 0 4px rgba(22,163,74,.9); }
+    .f.schach{ background: radial-gradient(circle, #ef4444 0%, rgba(239,68,68,.4) 45%, transparent 70%), #b58863; }
+    .f.ziel::after{ content:""; position:absolute; width: 30%; height: 30%; border-radius:50%; background: rgba(0,0,0,.22); }
+    .f.ziel.belegt::after{ width: 88%; height: 88%; background: transparent; border: 5px solid rgba(0,0,0,.22); box-sizing: border-box; }
+    .f .koord{ position:absolute; font-size: 10px; font-weight: 700; opacity: .7; }
+    .f .koord.rang{ left: 3px; top: 2px; }
+    .f .koord.linie{ right: 3px; bottom: 1px; }
+    .f.h .koord{ color: #b58863; } .f.d .koord{ color: #eedbb5; }
+    .fig{ font-size: clamp(26px, 7.4vw, 58px); line-height: 1; pointer-events: none; }
+    .fig.w{ color: #fff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 1px 2px #000, 1px 0 0 #000, -1px 0 0 #000; }
+    .fig.b{ color: #111; text-shadow: 0 1px 1px rgba(255,255,255,.35); }
+    .blind .fig{ visibility: hidden; }
+    .zugliste{ display:grid; grid-template-columns: 36px 1fr 1fr; gap: 2px 6px; font-size: 14px; max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding: 6px 8px; }
+    .zugliste span{ cursor: pointer; border-radius: 4px; padding: 0 3px; }
+    .zugliste span.nr{ color: var(--muted); cursor: default; }
+    .zugliste span.an{ background: var(--accent2); }
+    .umwandlung{ display:flex; gap: 8px; justify-content:center; }
+    .umwandlung button{ font-size: 40px; width: 64px; height: 64px; }
+    textarea{ width: 100%; min-height: 90px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .bewertung{ font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Schach</div>
+      <div class="sub">Gegen den Computer · mit Blindschach-Training</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <section class="karte">
+      <div class="spiel">
+        <div>
+          <div class="brett-rahmen">
+            <div class="evalbalken" id="evalbalken" hidden><div class="weiss" id="evalWeiss" style="height:50%"></div></div>
+            <div class="brett" id="brett"></div>
+          </div>
+          <div class="zeile" style="justify-content:center; margin-top:10px">
+            <button class="btn" id="anfang" title="Anfang">⏮</button>
+            <button class="btn" id="vor1" title="Zurückblättern">◀</button>
+            <button class="btn" id="nach1" title="Vorblättern">▶</button>
+            <button class="btn" id="ende" title="Aktuelle Stellung">⏭</button>
+            <button class="btn" id="drehen" title="Brett drehen">⟲ Drehen</button>
+          </div>
+        </div>
+
+        <div class="seite">
+          <div class="status" id="status">–</div>
+          <div class="hinweis" id="hinweis"></div>
+          <div class="zeile">
+            <label for="farbe">Du spielst</label>
+            <select id="farbe">
+              <option value="w" selected>Weiß</option>
+              <option value="b">Schwarz</option>
+              <option value="beide">beide Seiten</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <label for="stufe">Computer</label>
+            <select id="stufe">
+              <option value="0">Anfänger</option>
+              <option value="1">Leicht</option>
+              <option value="2" selected>Mittel</option>
+              <option value="3">Stark</option>
+              <option value="4">Meister</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <button class="btn prim" id="neu">Neue Partie</button>
+            <button class="btn" id="zurueck">↶ Zurück</button>
+            <button class="btn" id="tipp">💡 Tipp</button>
+          </div>
+          <div class="zeile">
+            <label><input type="checkbox" id="zeigeEval" /> Bewertung zeigen</label>
+            <span class="bewertung muted" id="evalText"></span>
+          </div>
+          <div class="trenn"></div>
+          <div class="zeile">
+            <label><input type="checkbox" id="blind" /> <b>Blindschach</b> (Figuren unsichtbar)</label>
+          </div>
+          <div class="zeile">
+            <input type="text" id="zugEingabe" placeholder="Zug eingeben, z. B. e4, Sf3, O-O" style="flex:1" autocomplete="off" />
+            <button class="btn" id="zugOk">Ziehen</button>
+          </div>
+          <div class="muted" style="font-size:12px">Deutsche Kürzel: K D T L S (König, Dame, Turm, Läufer, Springer) oder englische K Q R B N.</div>
+          <h3 style="margin-top:6px">Partie</h3>
+          <div class="zugliste" id="zugliste"></div>
+          <details class="regeln">
+            <summary>PGN exportieren / importieren</summary>
+            <textarea id="pgn" spellcheck="false"></textarea>
+            <div class="zeile">
+              <button class="btn" id="pgnKopieren">Kopieren</button>
+              <button class="btn" id="pgnLaden">Laden</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/chess.js"></script>
+  <script src="js/schach-engine.js"></script>
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/schach.js"></script>
+</body>
+</html>

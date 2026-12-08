@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dame</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .brett{
+      width: min(100%, 600px); aspect-ratio: 1; margin: 0 auto;
+      display:grid; grid-template-columns: repeat(10, 1fr);
+      border: 6px solid #5b3a1e; border-radius: 8px; overflow: hidden;
+      user-select: none; touch-action: manipulation;
+    }
+    .f{ position: relative; aspect-ratio: 1; }
+    .f.h{ background: var(--brett-hell); }
+    .f.d{ background: var(--brett-dunkel); cursor: pointer; }
+    .f .nr{ position:absolute; left:2px; top:1px; font-size: 9px; color: rgba(255,255,255,.45); }
+    .f.wahl{ box-shadow: inset 0 0 0 3px #3b82f6; }
+    .f.ziel::after{
+      content:""; position:absolute; left:50%; top:50%; width:28%; height:28%;
+      transform: translate(-50%,-50%); border-radius:50%; background: rgba(34,197,94,.75);
+    }
+    .f.muss{ box-shadow: inset 0 0 0 3px #f59e0b; }
+    .f.letzt{ background: color-mix(in srgb, var(--brett-dunkel) 70%, #a855f7); }
+    .f.weg .stein{ opacity: .35; }
+    .stein{
+      position:absolute; inset: 12%; border-radius: 50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size: clamp(10px, 2.6vw, 20px); font-weight: 900;
+      transition: opacity .2s;
+    }
+    .stein.w{ background: radial-gradient(circle at 35% 30%, #fff, #ddd6c8); box-shadow: 0 2px 0 #9a8f7d, 0 3px 4px rgba(0,0,0,.35); color:#b45309; }
+    .stein.s{ background: radial-gradient(circle at 35% 30%, #4b5563, #111827); box-shadow: 0 2px 0 #000, 0 3px 4px rgba(0,0,0,.45); color:#fbbf24; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Dame</div>
+      <div class="sub">International · 10×10</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <section class="karte">
+      <div class="spiel">
+        <div class="brett" id="brett"></div>
+
+        <div class="seite">
+          <div class="status" id="status">–</div>
+          <div class="hinweis" id="hinweis"></div>
+          <div class="muted">Weiß: <b id="anzW">20</b> Steine · Schwarz: <b id="anzS">20</b> Steine</div>
+          <div class="zeile">
+            <label for="gegner">Computer spielt</label>
+            <select id="gegner">
+              <option value="s" selected>Schwarz</option>
+              <option value="w">Weiß</option>
+              <option value="">niemand (2 Spieler)</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <label for="staerke">Stärke</label>
+            <select id="staerke">
+              <option value="1">Leicht</option>
+              <option value="4" selected>Mittel</option>
+              <option value="10">Schwer</option>
+            </select>
+            <label><input type="checkbox" id="nummern" /> Feldnummern</label>
+          </div>
+          <div class="zeile">
+            <button class="btn prim" id="neu">Neues Spiel</button>
+            <button class="btn" id="zurueck">↶ Zurück</button>
+          </div>
+          <h3>Züge</h3>
+          <div class="liste" id="zuege"></div>
+          <details class="regeln">
+            <summary>Regeln (international)</summary>
+            <ul>
+              <li>Steine ziehen ein Feld diagonal vorwärts, <b>schlagen</b> aber auch rückwärts.</li>
+              <li><b>Schlagpflicht</b> und <b>Mehrheitsregel</b>: es muss der Weg gewählt werden, der die meisten Steine schlägt.</li>
+              <li>Geschlagene Steine werden erst nach dem ganzen Zug entfernt und dürfen nicht zweimal übersprungen werden.</li>
+              <li>Ein Stein, der die letzte Reihe erreicht und dort stehen bleibt, wird <b>Dame</b> (♛). Damen ziehen und schlagen über beliebig viele Felder.</li>
+              <li>Mehrfachschlag: Feld für Feld anklicken (orange = Pflichtstein, grün = nächstes Feld).</li>
+              <li>Verloren hat, wer keinen Zug mehr hat. Remis bei dreifacher Wiederholung oder 25 Damenzügen ohne Schlag.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/dame.js"></script>
+</body>
+</html>

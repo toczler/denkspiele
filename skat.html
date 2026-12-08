@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skat</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .reiter{ display:flex; gap:6px; margin-bottom: 12px; }
+    .reiter .btn.an{ background: var(--accent2); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .tisch{
+      background: radial-gradient(ellipse at center, #1f6b45, #11472d);
+      border-radius: 18px; padding: 14px; color: #f0fdf4;
+      display:grid; grid-template-columns: 1fr 1.4fr 1fr; grid-template-rows: auto auto auto; gap: 10px;
+      min-height: 360px;
+    }
+    .platz{ text-align:center; font-size: 13px; }
+    .platz .name{ font-weight: 800; }
+    .platz .rolle{ font-size: 11px; opacity: .85; min-height: 14px; }
+    .platz.dran .name{ color: #fde047; }
+    .platz-links{ grid-column: 1; grid-row: 1 / 3; align-self: center; }
+    .platz-rechts{ grid-column: 3; grid-row: 1 / 3; align-self: center; }
+    .mitte{ grid-column: 2; grid-row: 1 / 3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 8px; }
+    .stich{ position: relative; width: 220px; height: 170px; }
+    .stich .karte-k{ position:absolute; }
+    .stich .s0{ left: 80px; top: 70px; }
+    .stich .s1{ left: 20px; top: 20px; transform: rotate(-12deg); }
+    .stich .s2{ left: 140px; top: 20px; transform: rotate(12deg); }
+    .unten{ grid-column: 1 / -1; grid-row: 3; }
+    .hand{ display:flex; justify-content:center; flex-wrap: wrap; gap: 4px; }
+    .rueckseiten{ display:flex; justify-content:center; margin-top: 6px; }
+    .rueckseiten .karte-k{ margin-left: -30px; }
+    .rueckseiten .karte-k:first-child{ margin-left: 0; }
+    .karte-k{
+      width: 56px; height: 82px; border-radius: 7px;
+      background: #fff; color: #111; border: 1px solid #9ca3af;
+      box-shadow: 0 2px 4px rgba(0,0,0,.3);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      font-weight: 800; font-size: 18px; line-height: 1.05; user-select: none;
+    }
+    .karte-k .sym{ font-size: 24px; }
+    .karte-k.rot{ color: #c81e1e; }
+    .karte-k.ruecken{ background: repeating-linear-gradient(45deg, #1e3a8a 0 6px, #2b4cb0 6px 12px); border-color:#0f1d4a; width: 44px; height: 64px; }
+    .karte-k.klein{ width: 44px; height: 64px; font-size: 15px; }
+    .karte-k.klein .sym{ font-size: 18px; }
+    button.karte-k{ cursor: pointer; transition: transform .1s; padding: 0; font-family: inherit; }
+    button.karte-k:hover:not(:disabled){ transform: translateY(-6px); }
+    button.karte-k:disabled{ cursor: default; filter: brightness(.7); }
+    button.karte-k.gewaehlt{ transform: translateY(-12px); box-shadow: 0 0 0 3px #fde047; }
+    .aktion{ min-height: 44px; display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap: wrap; margin: 8px 0; }
+    .aktion .text{ color: #f0fdf4; font-weight: 700; }
+    .tisch .btn{ background: rgba(255,255,255,.92); color: #111; }
+    .tisch .btn.prim{ background: #fde047; color:#111; }
+    .info{ font-size: 13px; color: #d1fae5; text-align: center; }
+    table.liste-t{ width:100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    table.liste-t td, table.liste-t th{ padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    table.liste-t td:first-child, table.liste-t th:first-child{ text-align: left; }
+    .quiz .karten{ display:flex; gap:6px; flex-wrap: wrap; margin: 8px 0; }
+    .quiz-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    @media (max-width: 700px){
+      .tisch{ grid-template-columns: 1fr 1fr; }
+      .platz-links{ grid-column: 1; grid-row: 1; }
+      .platz-rechts{ grid-column: 2; grid-row: 1; }
+      .mitte{ grid-column: 1 / -1; grid-row: 2; }
+      .karte-k{ width: 46px; height: 68px; font-size: 15px; }
+      .karte-k .sym{ font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Skat</div>
+      <div class="sub">Du gegen zwei Computer · Reizen, Drücken, Ansagen</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <div class="reiter">
+      <button class="btn an" data-reiter="spiel">Spielen</button>
+      <button class="btn" data-reiter="trainer">Trainer</button>
+      <button class="btn" data-reiter="regeln">Regeln</button>
+    </div>
+
+    <section id="r-spiel" class="spiel">
+      <div class="tisch" id="tisch">
+        <div class="platz platz-links" id="platz1"><div class="name">Links</div><div class="rolle"></div><div class="rueckseiten"></div></div>
+        <div class="mitte">
+          <div class="info" id="spielInfo">–</div>
+          <div class="stich" id="stich"></div>
+          <div class="aktion" id="aktion"></div>
+        </div>
+        <div class="platz platz-rechts" id="platz2"><div class="name">Rechts</div><div class="rolle"></div><div class="rueckseiten"></div></div>
+        <div class="unten platz" id="platz0">
+          <div class="name">Du</div><div class="rolle"></div>
+          <div class="hand" id="hand"></div>
+        </div>
+      </div>
+
+      <div class="seite">
+        <div class="karte">
+          <div class="status" id="status">–</div>
+          <div class="hinweis" id="hinweis"></div>
+          <div class="muted" id="augen"></div>
+          <div class="zeile" style="margin-top:8px">
+            <button class="btn prim" id="neu">Neues Spiel geben</button>
+            <button class="btn" id="letzterStich">Letzter Stich</button>
+          </div>
+          <div class="zeile" style="margin-top:8px">
+            <label><input type="checkbox" id="mitzaehlen" /> Augen selbst mitzählen (verdeckt)</label>
+          </div>
+        </div>
+        <div class="karte">
+          <div class="kartenkopf"><h3>Spielliste</h3><button class="btn" id="listeLeeren" style="padding:4px 8px;font-size:12px">leeren</button></div>
+          <div style="max-height:260px; overflow:auto"><table class="liste-t" id="liste"></table></div>
+          <div class="muted" style="margin-top:6px">Gewonnen: +Spielwert, verloren: −2×Spielwert</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="r-trainer" hidden>
+      <div class="quiz-grid">
+        <div class="karte quiz">
+          <h3>Augen zählen</h3>
+          <div class="muted">Wie viele Augen liegen hier?</div>
+          <div class="karten" id="qAugenKarten"></div>
+          <div class="zeile"><input type="number" id="qAugenEingabe" min="0" max="120" style="width:90px" /><button class="btn prim" id="qAugenPruefen">Prüfen</button><button class="btn" id="qAugenNeu">Neu</button></div>
+          <div class="hinweis" id="qAugenErg"></div>
+        </div>
+        <div class="karte quiz">
+          <h3>Trumpf oder nicht?</h3>
+          <div class="muted" id="qTrumpfSpiel"></div>
+          <div class="karten" id="qTrumpfKarte"></div>
+          <div class="zeile"><button class="btn" id="qTrumpfJa">Trumpf</button><button class="btn" id="qTrumpfNein">kein Trumpf</button></div>
+          <div class="hinweis" id="qTrumpfErg"></div>
+        </div>
+        <div class="karte quiz">
+          <h3>Spielwert berechnen</h3>
+          <div class="muted" id="qWertText"></div>
+          <div class="karten" id="qWertKarten"></div>
+          <div class="zeile"><input type="number" id="qWertEingabe" min="0" style="width:90px" /><button class="btn prim" id="qWertPruefen">Prüfen</button><button class="btn" id="qWertNeu">Neu</button></div>
+          <div class="hinweis" id="qWertErg"></div>
+        </div>
+        <div class="karte quiz">
+          <h3>Wer gewinnt den Stich?</h3>
+          <div class="muted" id="qStichSpiel"></div>
+          <div class="karten" id="qStichKarten"></div>
+          <div class="zeile" id="qStichKnoepfe"></div>
+          <div class="hinweis" id="qStichErg"></div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:10px" id="trainerStand"></div>
+    </section>
+
+    <section id="r-regeln" class="karte regeln" hidden>
+      <h2>Skat in Kürze</h2>
+      <ul>
+        <li><b>32 Karten</b>, 3 Spieler je 10 Karten, 2 Karten liegen verdeckt als <b>Skat</b>.</li>
+        <li><b>Augen:</b> Ass 11 · Zehn 10 · König 4 · Dame 3 · Bube 2 · 9/8/7 = 0. Zusammen 120.</li>
+        <li><b>Reizen:</b> Mittelhand sagt Vorhand (18, 20, 22, 23, 24, 27, 30 …), Vorhand hält („ja“) oder passt. Danach sagt Hinterhand dem Sieger. Wer am höchsten reizt, spielt allein gegen die anderen zwei.</li>
+        <li><b>Alleinspieler</b> darf den Skat aufnehmen und zwei Karten drücken (deren Augen zählen für ihn) oder <b>Hand</b> spielen (ohne Skat, +1 Stufe).</li>
+        <li><b>Farbspiel:</b> Trumpf sind die 4 Buben (♣ ♠ ♥ ♦) und die Trumpffarbe (A 10 K D 9 8 7). Grundwert Karo 9, Herz 10, Pik 11, Kreuz 12.</li>
+        <li><b>Grand:</b> nur die 4 Buben sind Trumpf. Grundwert 24.</li>
+        <li><b>Null:</b> kein Trumpf, Reihenfolge A K D B 10 9 8 7; der Alleinspieler darf keinen Stich machen. Wert 23 (Hand 35).</li>
+        <li><b>Bedienen:</b> Ausgespielte Farbe muss bedient werden – Buben gehören dabei zu Trumpf, nicht zu ihrer Farbe!</li>
+        <li><b>Gewinn:</b> Alleinspieler braucht 61 Augen. Schneider = 90 Augen, Schwarz = alle Stiche.</li>
+        <li><b>Spielwert</b> = Grundwert × (Spitzen + 1 + Hand + Schneider + Schwarz). Spitzen: „mit/ohne“ wie viele Buben (und Trümpfe) von oben lückenlos.</li>
+        <li><b>Überreizt:</b> Ist der Spielwert kleiner als das Reizgebot, ist das Spiel verloren.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/skat.js"></script>
+</body>
+</html>

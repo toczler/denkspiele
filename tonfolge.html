@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tonfolge</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .tonfolge-brett{
+      position: relative;
+      width: min(100%, 460px); aspect-ratio: 1; margin: 0 auto;
+      display:grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 12px; border-radius: 50%;
+      background: #1f2937;
+    }
+    .pad{ border: 0; cursor: pointer; opacity: .75; transition: opacity .08s, filter .08s, transform .08s; }
+    .pad:nth-child(1){ border-radius: 100% 0 0 0; background:#22c55e; }
+    .pad:nth-child(2){ border-radius: 0 100% 0 0; background:#ef4444; }
+    .pad:nth-child(3){ border-radius: 0 0 0 100%; background:#f59e0b; }
+    .pad:nth-child(4){ border-radius: 0 0 100% 0; background:#3b82f6; }
+    .pad.an{ opacity: 1; filter: brightness(1.35) saturate(1.2); transform: scale(1.015); }
+    .tonfolge-brett.gesperrt .pad{ cursor: default; }
+    .mitte{
+      position:absolute; left:50%; top:50%; transform: translate(-50%,-50%);
+      width: 34%; aspect-ratio: 1; border-radius: 50%;
+      background: #111827; color: #f9fafb;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      pointer-events: none;
+    }
+    .mitte .zahl{ font-size: 42px; font-weight: 800; line-height: 1; }
+    .mitte .klein{ font-size: 12px; opacity: .7; margin-top: 4px; }
+    .taste{ position:absolute; font-size: 12px; color: rgba(255,255,255,.85); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Tonfolge</div>
+      <div class="sub">Merke dir die Folge und spiele sie nach</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <section class="karte">
+      <div class="spiel">
+        <div>
+          <div class="tonfolge-brett gesperrt" id="brett">
+            <button class="pad" data-pad="0" aria-label="Grün"></button>
+            <button class="pad" data-pad="1" aria-label="Rot"></button>
+            <button class="pad" data-pad="2" aria-label="Gelb"></button>
+            <button class="pad" data-pad="3" aria-label="Blau"></button>
+            <div class="mitte"><div class="zahl" id="runde">0</div><div class="klein" id="mitteText">Bereit</div></div>
+          </div>
+        </div>
+
+        <div class="seite">
+          <div class="status" id="status">Drücke Start</div>
+          <div class="zeile">
+            <button class="btn prim" id="start">Start</button>
+            <button class="btn" id="wiederholen">Wiederholen</button>
+          </div>
+          <div class="zeile">
+            <label for="modus">Modus</label>
+            <select id="modus">
+              <option value="normal">Klassisch</option>
+              <option value="rueckwaerts">Rückwärts (Folge umgekehrt eingeben)</option>
+              <option value="neu">Neu gemischt (jede Runde neue Folge)</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <label for="tempo">Tempo</label>
+            <select id="tempo">
+              <option value="900">Langsam</option>
+              <option value="650" selected>Normal</option>
+              <option value="450">Schnell</option>
+            </select>
+            <label><input type="checkbox" id="ton" checked /> Ton</label>
+          </div>
+          <div class="hinweis" id="hinweis"></div>
+          <div class="trenn"></div>
+          <h3>Bestenliste <span class="muted" id="modusName"></span></h3>
+          <div class="liste" id="bestenliste"></div>
+          <details class="regeln">
+            <summary>Regeln &amp; Tasten</summary>
+            <ul>
+              <li>Das Gerät spielt eine Folge vor, du spielst sie nach. Jede Runde kommt eine Farbe dazu.</li>
+              <li><b>Rückwärts:</b> die Folge muss in umgekehrter Reihenfolge eingegeben werden.</li>
+              <li><b>Neu gemischt:</b> jede Runde ist eine komplett neue Folge (länger als die vorige).</li>
+              <li>Ab Runde 6, 10 und 14 wird das Tempo schneller.</li>
+              <li>Tasten: <b>Q W A S</b> oder <b>7 8 4 5</b> (Ziffernblock), Leertaste = Start.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/tonfolge.js"></script>
+</body>
+</html>

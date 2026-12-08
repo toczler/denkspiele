@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mühle</title>
+  <link rel="stylesheet" href="css/spiele.css" />
+  <style>
+    .brett{ width: min(100%, 560px); margin: 0 auto; display:block; touch-action: manipulation; }
+    .brett .flaeche{ fill: var(--brett-hell); }
+    .brett .linie{ fill:none; stroke: #5b4630; stroke-width: 1.1; }
+    .brett .punkt{ fill: #5b4630; }
+    .brett .feld{ cursor: pointer; fill: transparent; }
+    .brett .stein{ pointer-events: none; transition: cx .25s, cy .25s; }
+    .brett .stein.W{ fill: #fbfbf8; stroke: #6b7280; stroke-width: .6; }
+    .brett .stein.B{ fill: #1f2937; stroke: #000; stroke-width: .6; }
+    .brett .markiert{ fill:none; stroke-width: 1.2; pointer-events:none; }
+    .brett .markiert.wahl{ stroke: #2563eb; }
+    .brett .markiert.ziel{ stroke: #16a34a; stroke-dasharray: 1.6 1.2; }
+    .brett .markiert.schlag{ stroke: #f59e0b; }
+    .brett .markiert.letzt{ stroke: #a855f7; stroke-width: .8; }
+    .brett .muehle{ stroke: #dc2626; stroke-width: 2.2; stroke-linecap: round; opacity: .55; pointer-events:none; }
+    .vorrat{ display:flex; gap:4px; flex-wrap: wrap; min-height: 16px; }
+    .vorrat span{ width:14px; height:14px; border-radius:50%; display:inline-block; }
+    .vorrat .W{ background:#fbfbf8; border:1px solid #6b7280; }
+    .vorrat .B{ background:#1f2937; border:1px solid #000; }
+  </style>
+</head>
+<body>
+  <header class="kopf">
+    <div>
+      <div class="titel">Mühle</div>
+      <div class="sub">Neun Männer Mühle</div>
+    </div>
+    <div class="kopf-rechts"><a class="btn" href="index.html">← Übersicht</a></div>
+  </header>
+
+  <main>
+    <section class="karte">
+      <div class="spiel">
+        <svg class="brett" id="brett" viewBox="0 0 100 100" aria-label="Mühle-Spielbrett"></svg>
+
+        <div class="seite">
+          <div class="status" id="status">–</div>
+          <div class="hinweis" id="hinweis"></div>
+          <div>
+            <div class="muted">Weiß: <b id="zahlW">9</b> zu setzen · <b id="brettW">0</b> auf dem Brett</div>
+            <div class="vorrat" id="vorratW"></div>
+            <div class="muted" style="margin-top:6px">Schwarz: <b id="zahlB">9</b> zu setzen · <b id="brettB">0</b> auf dem Brett</div>
+            <div class="vorrat" id="vorratB"></div>
+          </div>
+          <div class="zeile">
+            <label for="gegner">Computer spielt</label>
+            <select id="gegner">
+              <option value="B" selected>Schwarz</option>
+              <option value="W">Weiß</option>
+              <option value="">niemand (2 Spieler)</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <label for="staerke">Stärke</label>
+            <select id="staerke">
+              <option value="1">Leicht</option>
+              <option value="3" selected>Mittel</option>
+              <option value="6">Schwer</option>
+            </select>
+          </div>
+          <div class="zeile">
+            <button class="btn prim" id="neu">Neues Spiel</button>
+            <button class="btn" id="zurueck">↶ Zurück</button>
+          </div>
+          <h3>Züge</h3>
+          <div class="liste" id="zuege"></div>
+          <details class="regeln">
+            <summary>Regeln</summary>
+            <ul>
+              <li><b>Setzen:</b> abwechselnd 9 Steine auf freie Punkte.</li>
+              <li><b>Mühle:</b> drei eigene Steine in einer Linie → einen gegnerischen Stein entfernen. Steine in einer Mühle nur, wenn keine anderen frei sind.</li>
+              <li><b>Ziehen:</b> danach Steine auf einen benachbarten freien Punkt ziehen.</li>
+              <li><b>Springen:</b> mit nur noch 3 Steinen darf man auf jeden freien Punkt ziehen.</li>
+              <li><b>Verloren</b> hat, wer weniger als 3 Steine hat oder nicht mehr ziehen kann.</li>
+              <li><b>Remis:</b> dreimal dieselbe Stellung oder 50 Züge in der Zugphase ohne Schlagen.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/gemeinsam.js"></script>
+  <script src="js/muehle.js"></script>
+</body>
+</html>
